@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>超几何分布 vs 二项分布：交互式对比图</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #d8e0ea;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --hyper: #2563eb;
+      --binom: #f59e0b;
+      --diff: #0f766e;
+      --accent: #dc2626;
+      --good: #047857;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 22px 24px;
+      border-bottom: 4px solid #2563eb;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: 0;
+      font-weight: 800;
+    }
+
+    .tagline {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-pad {
+      padding: 16px;
+    }
+
+    .controls {
+      position: sticky;
+      top: 12px;
+    }
+
+    h2, h3 {
+      margin: 0 0 12px;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 19px;
+    }
+
+    h3 {
+      font-size: 17px;
+    }
+
+    .control-group {
+      padding: 12px 0;
+      border-top: 1px solid #e8eef5;
+    }
+
+    .control-group:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-weight: 700;
+    }
+
+    .value-note {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 34px;
+      accent-color: var(--primary);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:disabled {
+      opacity: 0.65;
+      background: #eef2f7;
+      cursor: not-allowed;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    .ratio-box,
+    .judgement,
+    .case-note,
+    .explain-note {
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .ratio-box {
+      margin-top: 12px;
+    }
+
+    .ratio-box.good {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: var(--good);
+    }
+
+    .ratio-box.warn {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: var(--warn);
+    }
+
+    .ratio-box.bad {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: var(--bad);
+    }
+
+    .case-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary-button {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      padding: 0 14px;
+    }
+
+    .primary-button:hover {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .model-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .model-text {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch.hyper {
+      background: var(--hyper);
+    }
+
+    .swatch.binom {
+      background: var(--binom);
+    }
+
+    .swatch.diff {
+      background: var(--diff);
+    }
+
+    .chart-wrap {
+      position: relative;
+      border: 1px solid #dbe4ee;
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    #pmfCanvas {
+      height: 390px;
+    }
+
+    #diffCanvas {
+      height: 210px;
+    }
+
+    #cdfCanvas {
+      height: 260px;
+    }
+
+    .tooltip {
+      position: absolute;
+      display: none;
+      z-index: 5;
+      min-width: 190px;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .chart-title {
+      margin: 0 0 8px;
+      color: #334155;
+      font-weight: 800;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .metric-card h3 {
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #d8e0ea;
+      font-size: 14px;
+    }
+
+    .metric-row:last-child {
+      border-bottom: 0;
+    }
+
+    .metric-row span:first-child {
+      color: var(--muted);
+    }
+
+    .metric-row strong {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .judgement {
+      margin-top: 12px;
+      font-weight: 800;
+    }
+
+    .judgement.good {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: var(--good);
+    }
+
+    .judgement.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: var(--warn);
+    }
+
+    .judgement.bad {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--bad);
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 8px 0 0;
+    }
+
+    .interval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .interval-result {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-stat {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mini-stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cdf-section {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .cdf-section.open {
+      display: block;
+    }
+
+    .teaching {
+      margin-top: 16px;
+    }
+
+    .teaching ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .teaching li {
+      margin: 9px 0;
+    }
+
+    .footer-space {
+      height: 10px;
+    }
+
+
+
+    .mobile-open-warning {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 10px 14px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .mobile-stepper {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .step-btn {
+      min-height: 42px;
+      font-size: 18px;
+      line-height: 1;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input,
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(37, 99, 235, 0.16);
+    }
+
+    input[type="range"] {
+      touch-action: pan-x;
+    }
+
+    @media (max-width: 980px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        position: static;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 12px;
+      }
+
+      header {
+        padding: 18px 16px;
+      }
+
+      .dual-input {
+        grid-template-columns: 1fr;
+      }
+
+      .interval-result {
+        grid-template-columns: 1fr;
+      }
+
+      #pmfCanvas {
+        height: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>超几何分布 vs 二项分布：交互式对比图</h1>
+      <p class="tagline">二项分布 = 有放回/独立；超几何分布 = 不放回/有限总体。</p>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="mobile-open-warning">页面脚本没有运行。请换用 Safari/Chrome 浏览器，或把本文件部署成网页链接后访问。</div>
+  </noscript>
+  <div class="mobile-open-warning">手机/平板请尽量通过网页链接访问；不要用微信、QQ、网盘或文件管理器的“预览”打开，否则滑块和输入框可能无法交互。</div>
+
+  <main>
+    <div class="app-layout">
+      <aside class="controls panel panel-pad">
+        <h2>参数控制</h2>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="NRange">总体容量 N</label>
+            <span class="value-note">2 到 1000</span>
+          </div>
+          <div class="dual-input">
+            <input id="NRange" type="range" min="2" max="1000" step="1">
+            <input id="NInput" type="number" min="2" max="1000" step="1">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="MRange">成功个数 M</label>
+            <span class="value-note">0 到 N</span>
+          </div>
+          <div class="dual-input">
+            <input id="MRange" type="range" min="0" max="100" step="1">
+            <input id="MInput" type="number" min="0" max="100" step="1">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="nRange">抽取次数 n</label>
+            <span class="value-note">1 到 N</span>
+          </div>
+          <div class="dual-input">
+            <input id="nRange" type="range" min="1" max="100" step="1">
+            <input id="nInput" type="number" min="1" max="100" step="1">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="pRange">二项分布成功概率 p</label>
+            <span id="pDisplay" class="value-note">0.400 = 40.0%</span>
+          </div>
+          <div class="dual-input">
+            <input id="pRange" type="range" min="0" max="1" step="0.001">
+            <input id="pInput" type="number" min="0" max="1" step="0.001">
+          </div>
+          <label class="check-row">
+            <input id="syncP" type="checkbox" checked>
+            <span>令二项分布的 p = M/N，与超几何分布保持同一总体成功率</span>
+          </label>
+        </div>
+
+        <div id="ratioBox" class="ratio-box"></div>
+
+        <div class="control-group">
+          <h3>预设案例</h3>
+          <div class="case-buttons">
+            <button data-case="good">案例 1：近似很好</button>
+            <button data-case="clear">案例 2：差异明显</button>
+            <button data-case="all">案例 3：抽完全部</button>
+            <button data-case="small">案例 4：小总体</button>
+            <button data-case="mismatch">案例 5：p 不匹配</button>
+          </div>
+          <p id="caseNote" class="case-note small-note">默认例子：N=100，M=40，n=20，p=0.4。</p>
+        </div>
+      </aside>
+
+      <section>
+        <section class="panel panel-pad">
+          <div class="model-line">
+            <div id="modelText" class="model-text"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch hyper"></span>超几何分布 H(N, M, n)</span>
+              <span class="legend-item"><span class="swatch binom"></span>二项分布 B(n, p)</span>
+            </div>
+          </div>
+
+          <p class="chart-title">概率质量函数 PMF：P(X = k)</p>
+          <div class="chart-wrap" id="pmfWrap">
+            <canvas id="pmfCanvas"></canvas>
+            <div id="pmfTooltip" class="tooltip"></div>
+          </div>
+
+          <p class="chart-title">差异图：|P<sub>H</sub>(k) - P<sub>B</sub>(k)|</p>
+          <div class="chart-wrap" id="diffWrap">
+            <canvas id="diffCanvas"></canvas>
+          </div>
+          <p id="maxDiffText" class="small-note"></p>
+
+          <button id="toggleCdf" class="primary-button">显示累计分布图 CDF</button>
+          <div id="cdfSection" class="cdf-section">
+            <p class="chart-title">累计分布函数 CDF：F(k) = P(X <= k)</p>
+            <div class="chart-wrap">
+              <canvas id="cdfCanvas"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-pad" style="margin-top: 16px;">
+          <h2>数字指标</h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <h3>超几何分布</h3>
+              <div class="metric-row"><span>均值</span><strong id="hMean"></strong></div>
+              <div class="metric-row"><span>方差</span><strong id="hVar"></strong></div>
+              <div class="metric-row"><span>标准差</span><strong id="hSd"></strong></div>
+            </div>
+            <div class="metric-card">
+              <h3>二项分布</h3>
+              <div class="metric-row"><span>均值</span><strong id="bMean"></strong></div>
+              <div class="metric-row"><span>方差</span><strong id="bVar"></strong></div>
+              <div class="metric-row"><span>标准差</span><strong id="bSd"></strong></div>
+            </div>
+            <div class="metric-card">
+              <h3>对比指标</h3>
+              <div class="metric-row"><span>均值差</span><strong id="meanDiff"></strong></div>
+              <div class="metric-row"><span>方差差</span><strong id="varDiff"></strong></div>
+              <div class="metric-row"><span>方差比</span><strong id="varRatio"></strong></div>
+              <div class="metric-row"><span>最大单点差</span><strong id="maxPointDiff"></strong></div>
+              <div class="metric-row"><span>总变差距离 TV</span><strong id="tvDistance"></strong></div>
+            </div>
+          </div>
+          <p id="explainNote" class="explain-note"></p>
+        </section>
+
+        <section class="panel panel-pad" style="margin-top: 16px;">
+          <h2>近似判断</h2>
+          <div id="judgement" class="judgement"></div>
+          <p class="small-note">近似判断仅用于直观理解和高中题型判断，精确题仍以题目条件和公式为准。</p>
+        </section>
+
+        <section class="panel panel-pad" style="margin-top: 16px;">
+          <h2>概率区间计算</h2>
+          <p class="small-note">用于模拟“至少”“至多”“恰好”“介于……之间”的概率计算。</p>
+          <div class="interval-grid">
+            <div>
+              <label for="aInput">下界 a</label>
+              <input id="aInput" type="number" min="0" step="1">
+            </div>
+            <div>
+              <label for="bInput">上界 b</label>
+              <input id="bInput" type="number" min="0" step="1">
+            </div>
+          </div>
+          <div class="interval-result">
+            <div class="mini-stat"><span>超几何分布</span><strong id="intervalH"></strong></div>
+            <div class="mini-stat"><span>二项分布</span><strong id="intervalB"></strong></div>
+            <div class="mini-stat"><span>二者差值</span><strong id="intervalDiff"></strong></div>
+          </div>
+        </section>
+
+        <section class="panel panel-pad teaching">
+          <h2>怎么读这张图？</h2>
+          <ol>
+            <li>二项分布看的是：每次试验成功概率固定，每次之间相互独立。典型模型：有放回抽样、重复射击、重复抛硬币。</li>
+            <li>超几何分布看的是：总体中成功个数固定，不放回抽样，每抽一次总体结构就变了。典型模型：一箱产品中有 M 件次品，不放回抽 n 件，问抽到几件次品。</li>
+            <li>什么时候可以近似？当总体 N 很大，抽样 n 很小，抽走几个对总体比例影响很小，此时“不放回”近似“有放回”。</li>
+            <li>什么时候不能近似？当 n 占 N 比例很大时，每抽一次都会明显改变剩余总体比例，不放回和有放回差别很大。</li>
+            <li>高中考试提醒：题目说“不放回”“从 N 个中任取 n 个”“总体中有 M 个特殊对象”，优先想到超几何分布。题目说“独立重复试验”“每次概率都是 p”“重复 n 次”，优先想到二项分布。</li>
+          </ol>
+        </section>
+      </section>
+    </div>
+    <div class="footer-space"></div>
+  </main>
+
+  <script>
+    const state = {
+      N: 100,
+      M: 40,
+      n: 20,
+      p: 0.4,
+      syncP: true,
+      a: 0,
+      b: 20,
+      showCdf: false,
+      selectedK: null,
+      caseNote: "默认例子：N=100，M=40，n=20，p=0.4。"
+    };
+
+    const els = {};
+    const chartState = {
+      pmfBars: [],
+      data: null
+    };
+
+    const cases = {
+      good: {
+        N: 1000, M: 400, n: 20, p: 0.4, syncP: true,
+        note: "抽样比例小，超几何分布接近二项分布。"
+      },
+      clear: {
+        N: 50, M: 20, n: 25, p: 0.4, syncP: true,
+        note: "抽样比例大，不放回抽样影响明显。"
+      },
+      all: {
+        N: 30, M: 12, n: 30, p: 0.4, syncP: true,
+        note: "超几何分布退化为必然抽到 M 个成功，二项分布仍有波动，不能近似。"
+      },
+      small: {
+        N: 20, M: 8, n: 10, p: 0.4, syncP: true,
+        note: "总体小且抽样比例大，二者差异明显。"
+      },
+      mismatch: {
+        N: 100, M: 40, n: 20, p: 0.6, syncP: false,
+        note: "成功率都不一样，不是在比较近似，而是在比较两个不同模型。"
+      }
+    };
+
+    function init() {
+      [
+        "NRange", "NInput", "MRange", "MInput", "nRange", "nInput", "pRange", "pInput", "pDisplay",
+        "syncP", "ratioBox", "caseNote", "modelText", "pmfCanvas", "diffCanvas", "cdfCanvas",
+        "pmfWrap", "pmfTooltip", "toggleCdf", "cdfSection", "maxDiffText",
+        "hMean", "hVar", "hSd", "bMean", "bVar", "bSd", "meanDiff", "varDiff", "varRatio",
+        "maxPointDiff", "tvDistance", "explainNote", "judgement", "aInput", "bInput",
+        "intervalH", "intervalB", "intervalDiff"
+      ].forEach((id) => {
+        els[id] = document.getElementById(id);
+      });
+
+      bindControls();
+      addMobileStepperButtons();
+      updateAll();
+      window.addEventListener("resize", debounce(updateAll, 120));
+    }
+
+    function bindControls() {
+      bindIntegerControl("N", els.NRange, els.NInput);
+      bindIntegerControl("M", els.MRange, els.MInput);
+      bindIntegerControl("n", els.nRange, els.nInput);
+
+      const updateP = (value) => {
+        state.p = clamp(Number(value), 0, 1);
+        state.syncP = false;
+        state.caseNote = "已手动调整 p。";
+        updateAll();
+      };
+      addInputChangeListener(els.pRange, (event) => updateP(event.target.value));
+      addInputChangeListener(els.pInput, (event) => updateP(event.target.value));
+
+      els.syncP.addEventListener("change", () => {
+        state.syncP = els.syncP.checked;
+        state.caseNote = state.syncP ? "已令 p = M/N，与总体成功率同步。" : "已取消同步，可自由调整二项分布的 p。";
+        updateAll();
+      });
+
+      addInputChangeListener(els.aInput, () => {
+        state.a = Math.round(Number(els.aInput.value));
+        updateAll();
+      });
+      addInputChangeListener(els.bInput, () => {
+        state.b = Math.round(Number(els.bInput.value));
+        updateAll();
+      });
+
+      document.querySelectorAll("[data-case]").forEach((button) => {
+        button.addEventListener("click", () => applyCase(button.dataset.case));
+      });
+
+      els.toggleCdf.addEventListener("click", () => {
+        state.showCdf = !state.showCdf;
+        els.cdfSection.classList.toggle("open", state.showCdf);
+        els.toggleCdf.textContent = state.showCdf ? "隐藏累计分布图 CDF" : "显示累计分布图 CDF";
+        updateAll();
+      });
+
+      addChartPointerEvents();
+    }
+
+
+    function addInputChangeListener(element, handler) {
+      element.addEventListener("input", handler);
+      element.addEventListener("change", handler);
+    }
+
+    function addMobileStepperButtons() {
+      const configs = [
+        { key: "N", input: els.NInput, min: 2, max: () => 1000, step: 1, label: "N" },
+        { key: "M", input: els.MInput, min: 0, max: () => state.N, step: 1, label: "M" },
+        { key: "n", input: els.nInput, min: 1, max: () => state.N, step: 1, label: "n" },
+        { key: "p", input: els.pInput, min: 0, max: () => 1, step: 0.01, label: "p" }
+      ];
+
+      configs.forEach((item) => {
+        const box = document.createElement("div");
+        box.className = "mobile-stepper";
+        const minus = document.createElement("button");
+        const plus = document.createElement("button");
+        minus.type = "button";
+        plus.type = "button";
+        minus.className = "step-btn";
+        plus.className = "step-btn";
+        minus.textContent = `－ ${item.label}`;
+        plus.textContent = `＋ ${item.label}`;
+        minus.addEventListener("click", () => stepParam(item, -item.step));
+        plus.addEventListener("click", () => stepParam(item, item.step));
+        box.appendChild(minus);
+        box.appendChild(plus);
+        item.input.parentElement.appendChild(box);
+      });
+    }
+
+    function stepParam(item, delta) {
+      if (item.key === "p" && state.syncP) return;
+      const maxValue = item.max();
+      const current = Number(state[item.key]);
+      let next = current + delta;
+      if (item.key === "p") {
+        next = Math.round(clamp(next, item.min, maxValue) * 1000) / 1000;
+        state.syncP = false;
+      } else {
+        next = clampInt(next, item.min, maxValue);
+      }
+      state[item.key] = next;
+      state.caseNote = "已用按钮调整参数。";
+      updateAll();
+    }
+
+    function bindIntegerControl(key, rangeEl, inputEl) {
+      const update = (value) => {
+        state[key] = Math.round(Number(value));
+        state.caseNote = "已手动调整参数。";
+        updateAll();
+      };
+      addInputChangeListener(rangeEl, (event) => update(event.target.value));
+      addInputChangeListener(inputEl, (event) => update(event.target.value));
+    }
+
+    function applyCase(caseKey) {
+      const item = cases[caseKey];
+      Object.assign(state, item);
+      state.a = 0;
+      state.b = item.n;
+      state.selectedK = null;
+      state.caseNote = item.note;
+      updateAll();
+    }
+
+    function normalizeState() {
+      state.N = clampInt(state.N, 2, 1000);
+      state.M = clampInt(state.M, 0, state.N);
+      state.n = clampInt(state.n, 1, state.N);
+      if (state.syncP) {
+        state.p = state.M / state.N;
+      } else {
+        state.p = clamp(state.p, 0, 1);
+      }
+      state.a = clampInt(Number.isFinite(state.a) ? state.a : 0, 0, state.n);
+      state.b = clampInt(Number.isFinite(state.b) ? state.b : state.n, 0, state.n);
+      if (state.a > state.b) {
+        if (document.activeElement === els.aInput) {
+          state.b = state.a;
+        } else {
+          state.a = state.b;
+        }
+      }
+    }
+
+    function syncInputs() {
+      els.NRange.value = state.N;
+      els.NInput.value = state.N;
+
+      [els.MRange, els.MInput].forEach((el) => {
+        el.max = state.N;
+        el.value = state.M;
+      });
+      [els.nRange, els.nInput].forEach((el) => {
+        el.max = state.N;
+        el.value = state.n;
+      });
+
+      els.pRange.value = state.p.toFixed(3);
+      els.pInput.value = roundForInput(state.p);
+      els.pRange.disabled = state.syncP;
+      els.pInput.disabled = state.syncP;
+      els.syncP.checked = state.syncP;
+      els.pDisplay.textContent = `${state.p.toFixed(3)} = ${(state.p * 100).toFixed(1)}%`;
+
+      [els.aInput, els.bInput].forEach((el) => {
+        el.max = state.n;
+      });
+      els.aInput.value = state.a;
+      els.bInput.value = state.b;
+      els.caseNote.textContent = state.caseNote;
+    }
+
+    function buildLogFactorials(maxN) {
+      const logFact = new Array(maxN + 1);
+      logFact[0] = 0;
+      for (let i = 1; i <= maxN; i += 1) {
+        logFact[i] = logFact[i - 1] + Math.log(i);
+      }
+      return logFact;
+    }
+
+    // 用 log(n!) 计算组合数的对数，避免直接阶乘造成数值溢出。
+    function logCombination(n, k, logFact) {
+      if (k < 0 || k > n) return -Infinity;
+      return logFact[n] - logFact[k] - logFact[n - k];
+    }
+
+    // 计算超几何分布 P(X = k)，非法 k 自动给 0，最后归一化以减小浮点误差。
+    function hypergeometricPMF(N, M, n, logFact) {
+      const values = new Array(n + 1).fill(0);
+      const low = Math.max(0, n - (N - M));
+      const high = Math.min(n, M);
+      const denominator = logCombination(N, n, logFact);
+      for (let k = low; k <= high; k += 1) {
+        const logP = logCombination(M, k, logFact)
+          + logCombination(N - M, n - k, logFact)
+          - denominator;
+        values[k] = Math.exp(logP);
+      }
+      return normalizeArray(values);
+    }
+
+    // 计算二项分布 P(Y = k)，显式处理 p=0 和 p=1 的退化情形。
+    function binomialPMF(n, p, logFact) {
+      const values = new Array(n + 1).fill(0);
+      if (p === 0) {
+        values[0] = 1;
+        return values;
+      }
+      if (p === 1) {
+        values[n] = 1;
+        return values;
+      }
+      const logP = Math.log(p);
+      const logQ = Math.log(1 - p);
+      for (let k = 0; k <= n; k += 1) {
+        values[k] = Math.exp(logCombination(n, k, logFact) + k * logP + (n - k) * logQ);
+      }
+      return normalizeArray(values);
+    }
+
+    function normalizeArray(values) {
+      const sum = values.reduce((acc, value) => acc + value, 0);
+      if (sum > 0 && Number.isFinite(sum)) {
+        return values.map((value) => value / sum);
+      }
+      return values;
+    }
+
+    function cumulative(values) {
+      let running = 0;
+      return values.map((value) => {
+        running += value;
+        return running;
+      });
+    }
+
+    function computeData() {
+      const logFact = buildLogFactorials(state.N);
+      const h = hypergeometricPMF(state.N, state.M, state.n, logFact);
+      const b = binomialPMF(state.n, state.p, logFact);
+      const diff = h.map((value, index) => Math.abs(value - b[index]));
+      const hCdf = cumulative(h);
+      const bCdf = cumulative(b);
+      const maxDiff = Math.max(...diff);
+      const tv = 0.5 * diff.reduce((acc, value) => acc + value, 0);
+      const populationP = state.M / state.N;
+      const hMean = state.n * populationP;
+      const hVar = state.n * populationP * (1 - populationP) * (state.N - state.n) / (state.N - 1);
+      const bMean = state.n * state.p;
+      const bVar = state.n * state.p * (1 - state.p);
+      return {
+        h,
+        b,
+        diff,
+        hCdf,
+        bCdf,
+        maxDiff,
+        tv,
+        populationP,
+        hMean,
+        hVar,
+        bMean,
+        bVar,
+        hSd: Math.sqrt(Math.max(0, hVar)),
+        bSd: Math.sqrt(Math.max(0, bVar)),
+        intervalH: sumRange(h, state.a, state.b),
+        intervalB: sumRange(b, state.a, state.b)
+      };
+    }
+
+    // 总调度：校正状态、重算分布、刷新文字与三张图。
+    function updateAll() {
+      normalizeState();
+      syncInputs();
+      const data = computeData();
+      chartState.data = data;
+      updateText(data);
+      renderPMFChart(data);
+      renderDiffChart(data);
+      if (state.showCdf) renderCDFChart(data);
+    }
+
+    function updateText(data) {
+      const ratio = state.n / state.N;
+      const ratioPercent = `${(ratio * 100).toFixed(2)}%`;
+      let ratioClass = "bad";
+      let ratioText = "抽样比例偏大，不能随便近似";
+      if (ratio <= 0.05) {
+        ratioClass = "good";
+        ratioText = "抽样比例很小，通常近似较好";
+      } else if (ratio <= 0.10) {
+        ratioClass = "warn";
+        ratioText = "可能可以近似，但要看精度要求";
+      }
+      els.ratioBox.className = `ratio-box ${ratioClass}`;
+      els.ratioBox.innerHTML = `<strong>当前抽样比例：n/N = ${ratioPercent}</strong><br>${ratioText}`;
+
+      els.modelText.textContent = `当前比较：H(N=${state.N}, M=${state.M}, n=${state.n}) 与 B(n=${state.n}, p=${state.p.toFixed(3)})`;
+      els.maxDiffText.textContent = `最大差值 max |P_H - P_B| = ${formatNumber(data.maxDiff)}`;
+
+      setText("hMean", data.hMean);
+      setText("hVar", data.hVar);
+      setText("hSd", data.hSd);
+      setText("bMean", data.bMean);
+      setText("bVar", data.bVar);
+      setText("bSd", data.bSd);
+      setText("meanDiff", Math.abs(data.hMean - data.bMean));
+      setText("varDiff", Math.abs(data.hVar - data.bVar));
+      els.varRatio.textContent = data.bVar === 0 ? "无法计算" : formatNumber(data.hVar / data.bVar);
+      setText("maxPointDiff", data.maxDiff);
+      setText("tvDistance", data.tv);
+
+      if (isSameP()) {
+        const correction = (state.N - state.n) / (state.N - 1);
+        els.explainNote.innerHTML = `两者均值相同，差别主要来自方差。超几何分布因为不放回抽样，结果更集中。有限总体修正因子为 <strong>${formatNumber(correction)}</strong>。`;
+      } else {
+        els.explainNote.textContent = "当前 p 不等于 M/N，二项分布与超几何分布不仅抽样方式不同，总体成功率也不同，因此差异会被放大。";
+      }
+
+      const judgement = getJudgement(ratio, data.tv);
+      els.judgement.className = `judgement ${judgement.level}`;
+      els.judgement.textContent = judgement.text;
+
+      els.intervalH.textContent = formatNumber(data.intervalH);
+      els.intervalB.textContent = formatNumber(data.intervalB);
+      els.intervalDiff.textContent = formatNumber(Math.abs(data.intervalH - data.intervalB));
+    }
+
+    function getJudgement(ratio, tv) {
+      if (!isSameP()) {
+        return {
+          level: "bad",
+          text: "不适合讨论近似。要比较超几何分布能否近似为二项分布，通常应先令 p = M/N。"
+        };
+      }
+      if (ratio <= 0.05 && tv < 0.02) {
+        return {
+          level: "good",
+          text: "近似很好：两条分布图像基本重合，高中题中通常可以看作近似。"
+        };
+      }
+      if (ratio <= 0.10 && tv < 0.05) {
+        return {
+          level: "warn",
+          text: "近似一般：图像较接近，但精确计算时仍应优先用超几何分布。"
+        };
+      }
+      return {
+        level: "bad",
+        text: "不建议近似：抽样比例较大或图像差异明显，应使用超几何分布。"
+      };
+    }
+
+    // 绘制主 PMF 图，包含两组柱形、区间高亮、坐标轴和 tooltip 命中区域。
+    function renderPMFChart(data) {
+      const canvas = els.pmfCanvas;
+      const ctx = prepareCanvas(canvas);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const padding = getPadding(width);
+      const plot = getPlotArea(width, height, padding);
+      const maxY = Math.max(...data.h, ...data.b, 0.01) * 1.16;
+      const n = state.n;
+      const slot = plot.w / (n + 1);
+      const barW = Math.max(1, Math.min(18, slot * 0.34));
+
+      clearCanvas(ctx, width, height);
+      drawGrid(ctx, plot, maxY, "概率");
+      chartState.pmfBars = [];
+
+      for (let k = 0; k <= n; k += 1) {
+        const xCenter = plot.x + slot * (k + 0.5);
+        const inRange = k >= state.a && k <= state.b;
+        const hHeight = valueToHeight(data.h[k], maxY, plot.h);
+        const bHeight = valueToHeight(data.b[k], maxY, plot.h);
+        const hX = xCenter - barW - 1;
+        const bX = xCenter + 1;
+        const hY = plot.y + plot.h - hHeight;
+        const bY = plot.y + plot.h - bHeight;
+
+        ctx.fillStyle = inRange ? "#1d4ed8" : "rgba(37, 99, 235, 0.72)";
+        ctx.fillRect(hX, hY, barW, hHeight);
+        ctx.fillStyle = inRange ? "#d97706" : "rgba(245, 158, 11, 0.70)";
+        ctx.fillRect(bX, bY, barW, bHeight);
+
+        if (inRange) {
+          ctx.strokeStyle = "rgba(220, 38, 38, 0.85)";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(hX - 1, hY - 1, barW + 2, hHeight + 1);
+          ctx.strokeRect(bX - 1, bY - 1, barW + 2, bHeight + 1);
+        }
+
+        chartState.pmfBars.push({
+          k,
+          x0: xCenter - slot / 2,
+          x1: xCenter + slot / 2,
+          y0: plot.y,
+          y1: plot.y + plot.h
+        });
+      }
+
+      drawAxes(ctx, plot, n, maxY);
+      drawAxisLabels(ctx, plot, width, height, "成功次数 k", "概率");
+    }
+
+    // 绘制每个 k 处的绝对差值柱形图。
+    function renderDiffChart(data) {
+      const canvas = els.diffCanvas;
+      const ctx = prepareCanvas(canvas);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const padding = getPadding(width, true);
+      const plot = getPlotArea(width, height, padding);
+      const maxY = Math.max(...data.diff, 0.001) * 1.18;
+      const n = state.n;
+      const slot = plot.w / (n + 1);
+      const barW = Math.max(1, Math.min(18, slot * 0.62));
+
+      clearCanvas(ctx, width, height);
+      drawGrid(ctx, plot, maxY, "差值");
+
+      for (let k = 0; k <= n; k += 1) {
+        const xCenter = plot.x + slot * (k + 0.5);
+        const h = valueToHeight(data.diff[k], maxY, plot.h);
+        ctx.fillStyle = k >= state.a && k <= state.b ? "#0f766e" : "rgba(15, 118, 110, 0.62)";
+        ctx.fillRect(xCenter - barW / 2, plot.y + plot.h - h, barW, h);
+      }
+
+      drawAxes(ctx, plot, n, maxY);
+      drawAxisLabels(ctx, plot, width, height, "成功次数 k", "绝对差值");
+    }
+
+    function renderCDFChart(data) {
+      const canvas = els.cdfCanvas;
+      const ctx = prepareCanvas(canvas);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const padding = getPadding(width, true);
+      const plot = getPlotArea(width, height, padding);
+      clearCanvas(ctx, width, height);
+      drawGrid(ctx, plot, 1, "累计概率");
+      drawStepLine(ctx, data.hCdf, plot, 1, "#2563eb");
+      drawStepLine(ctx, data.bCdf, plot, 1, "#f59e0b");
+      drawAxes(ctx, plot, state.n, 1);
+      drawAxisLabels(ctx, plot, width, height, "成功次数 k", "累计概率");
+    }
+
+    function drawStepLine(ctx, values, plot, maxY, color) {
+      const n = values.length - 1;
+      const slot = plot.w / (n + 1);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      for (let k = 0; k <= n; k += 1) {
+        const x = plot.x + slot * (k + 0.5);
+        const y = plot.y + plot.h - valueToHeight(values[k], maxY, plot.h);
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        if (k < n) {
+          const nextX = plot.x + slot * (k + 1.5);
+          ctx.lineTo(nextX, y);
+        }
+      }
+      ctx.stroke();
+    }
+
+    function prepareCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    function clearCanvas(ctx, width, height) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function getPadding(width, compact = false) {
+      if (width < 560) {
+        return compact
+          ? { left: 48, right: 16, top: 18, bottom: 42 }
+          : { left: 50, right: 16, top: 22, bottom: 44 };
+      }
+      return compact
+        ? { left: 58, right: 22, top: 20, bottom: 46 }
+        : { left: 64, right: 24, top: 24, bottom: 48 };
+    }
+
+    function getPlotArea(width, height, padding) {
+      return {
+        x: padding.left,
+        y: padding.top,
+        w: Math.max(10, width - padding.left - padding.right),
+        h: Math.max(10, height - padding.top - padding.bottom)
+      };
+    }
+
+    function valueToHeight(value, maxY, plotHeight) {
+      return Math.max(0, value / maxY * plotHeight);
+    }
+
+    function drawGrid(ctx, plot, maxY) {
+      ctx.save();
+      ctx.strokeStyle = "#e5edf6";
+      ctx.fillStyle = "#64748b";
+      ctx.lineWidth = 1;
+      ctx.font = "12px Microsoft YaHei, Arial";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      const steps = 4;
+      for (let i = 0; i <= steps; i += 1) {
+        const value = maxY * i / steps;
+        const y = plot.y + plot.h - plot.h * i / steps;
+        ctx.beginPath();
+        ctx.moveTo(plot.x, y);
+        ctx.lineTo(plot.x + plot.w, y);
+        ctx.stroke();
+        ctx.fillText(formatAxis(value), plot.x - 8, y);
+      }
+      ctx.restore();
+    }
+
+    function drawAxes(ctx, plot, n, maxY) {
+      ctx.save();
+      ctx.strokeStyle = "#334155";
+      ctx.fillStyle = "#475569";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(plot.x, plot.y);
+      ctx.lineTo(plot.x, plot.y + plot.h);
+      ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
+      ctx.stroke();
+
+      ctx.font = "12px Microsoft YaHei, Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const step = chooseTickStep(n);
+      const slot = plot.w / (n + 1);
+      for (let k = 0; k <= n; k += step) {
+        const x = plot.x + slot * (k + 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x, plot.y + plot.h);
+        ctx.lineTo(x, plot.y + plot.h + 5);
+        ctx.stroke();
+        ctx.fillText(String(k), x, plot.y + plot.h + 8);
+      }
+      if (n % step !== 0) {
+        const x = plot.x + slot * (n + 0.5);
+        ctx.fillText(String(n), x, plot.y + plot.h + 8);
+      }
+      ctx.restore();
+    }
+
+    function drawAxisLabels(ctx, plot, width, height, xLabel, yLabel) {
+      ctx.save();
+      ctx.fillStyle = "#334155";
+      ctx.font = "13px Microsoft YaHei, Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(xLabel, plot.x + plot.w / 2, height - 5);
+      ctx.translate(13, plot.y + plot.h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+    }
+
+    function chooseTickStep(n) {
+      if (n <= 20) return 1;
+      if (n <= 50) return 5;
+      if (n <= 100) return 10;
+      if (n <= 250) return 25;
+      if (n <= 500) return 50;
+      return 100;
+    }
+
+    function addChartPointerEvents() {
+      const show = (event) => {
+        const data = chartState.data;
+        if (!data) return;
+        const rect = els.pmfCanvas.getBoundingClientRect();
+        const point = getPointerPosition(event, rect);
+        const bar = chartState.pmfBars.find((item) =>
+          point.x >= item.x0 && point.x <= item.x1 && point.y >= item.y0 && point.y <= item.y1
+        );
+        if (!bar) {
+          hideTooltip();
+          return;
+        }
+        state.selectedK = bar.k;
+        const html = `<strong>k = ${bar.k}</strong>
+          超几何概率 = ${formatNumber(data.h[bar.k])}<br>
+          二项概率 = ${formatNumber(data.b[bar.k])}<br>
+          二者差值 = ${formatNumber(Math.abs(data.h[bar.k] - data.b[bar.k]))}`;
+        els.pmfTooltip.innerHTML = html;
+        els.pmfTooltip.style.display = "block";
+        const wrapRect = els.pmfWrap.getBoundingClientRect();
+        const tooltipWidth = 210;
+        const left = clamp(point.clientX - wrapRect.left + 12, 6, wrapRect.width - tooltipWidth);
+        const top = clamp(point.clientY - wrapRect.top + 12, 6, wrapRect.height - 98);
+        els.pmfTooltip.style.left = `${left}px`;
+        els.pmfTooltip.style.top = `${top}px`;
+      };
+
+      els.pmfCanvas.addEventListener("mousemove", show);
+      els.pmfCanvas.addEventListener("click", show);
+      els.pmfCanvas.addEventListener("touchstart", show, { passive: true });
+      els.pmfCanvas.addEventListener("mouseleave", hideTooltip);
+    }
+
+    function getPointerPosition(event, rect) {
+      const source = event.touches && event.touches.length ? event.touches[0] : event;
+      return {
+        x: source.clientX - rect.left,
+        y: source.clientY - rect.top,
+        clientX: source.clientX,
+        clientY: source.clientY
+      };
+    }
+
+    function hideTooltip() {
+      els.pmfTooltip.style.display = "none";
+    }
+
+    function sumRange(values, a, b) {
+      let total = 0;
+      for (let i = a; i <= b; i += 1) {
+        total += values[i] || 0;
+      }
+      return total;
+    }
+
+    function isSameP() {
+      return Math.abs(state.p - state.M / state.N) < 0.0005;
+    }
+
+    function setText(id, value) {
+      els[id].textContent = formatNumber(value);
+    }
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) return "无法计算";
+      const abs = Math.abs(value);
+      if (abs > 0 && abs < 0.000001) return value.toExponential(3);
+      if (abs < 1) return value.toFixed(6).replace(/0+$/, "").replace(/\.$/, ".0");
+      return value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function formatAxis(value) {
+      if (value === 0) return "0";
+      if (Math.abs(value) < 0.001) return value.toExponential(1);
+      return value.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function roundForInput(value) {
+      return Math.round(value * 1000) / 1000;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function clampInt(value, min, max) {
+      return Math.round(clamp(Number(value) || 0, min, max));
+    }
+
+    function debounce(fn, wait) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
